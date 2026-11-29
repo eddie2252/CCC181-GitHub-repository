@@ -15,6 +15,7 @@ from sqlalchemy import and_, func, or_
 from sqlalchemy.exc import IntegrityError
 
 from models import AppointmentSlot, Service, Ticket, User, db
+from queries import waiting_list
 
 load_dotenv()
 
@@ -161,18 +162,13 @@ def join():
 def staff_dashboard():
     service_id = request.args.get("service_id", type=int)
     slot_value = request.args.get("slot", "")
-    stmt = (db.select(Ticket)
-            .join(AppointmentSlot)
-            .where(Ticket.status.in_(["waiting", "called"]))
-            .order_by(AppointmentSlot.start_time, Ticket.created_at))
-    if service_id:
-        stmt = stmt.where(Ticket.service_id == service_id)
+    slot_time = None
     if slot_value:
         try:
-            stmt = stmt.where(AppointmentSlot.start_time == time.fromisoformat(slot_value))
+            slot_time = time.fromisoformat(slot_value)
         except ValueError:
             pass  # ignore a slot value that is not a time
-    queue = db.session.scalars(stmt).all()
+    queue = waiting_list(service_id, slot_time)
     return render_template("staff.html", tickets=queue, services=all_services(),
                            selected_service=service_id, slots=slot_choices(),
                            selected_slot=slot_value)

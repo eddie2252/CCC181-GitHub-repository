@@ -66,9 +66,9 @@
               {% for ticket in tickets %}
                 <tr>
                   <th scope="row" class="ps-3 fw-bold">{{ ticket.id }}</th>
-                  <td>{{ ticket.user.name }}</td>
-                  <td><span class="badge bg-light text-dark border">{{ ticket.service.name }}</span></td>
-                  <td><small class="text-muted fw-semibold">{{ ticket.appointment_slot.start_time.strftime('%I:%M %p') }} to {{ ticket.appointment_slot.end_time.strftime('%I:%M %p') }}</small></td>
+                  <td>{{ ticket.person }}</td>
+                  <td><span class="badge bg-light text-dark border">{{ ticket.service }}</span></td>
+                  <td><small class="text-muted fw-semibold">{{ ticket.start_time.strftime('%I:%M %p') }} to {{ ticket.end_time.strftime('%I:%M %p') }}</small></td>
                   <td><small class="text-muted">{{ ticket.created_at|local }}</small></td>
                   <td>
                     {% if ticket.status == 'waiting' %}
