@@ -15,7 +15,7 @@ from sqlalchemy import and_, func, or_
 from sqlalchemy.exc import IntegrityError
 
 from models import AppointmentSlot, Service, Ticket, User, db
-from queries import queue_position, waiting_list
+from queries import daily_summary, left_report, queue_position, services_today, waiting_list
 
 load_dotenv()
 
@@ -174,6 +174,11 @@ def staff_dashboard():
                            selected_service=service_id, slots=slot_choices(),
                            selected_slot=slot_value)
 
+
+@app.get("/staff/reports")
+def staff_reports():
+    return render_template("reports.html", days=daily_summary(), services=services_today(),
+                           left_rows=left_report())
 
 @app.post("/staff/call")
 def call_next():
