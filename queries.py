@@ -26,3 +26,22 @@ def waiting_list(service_id=None, slot_time=None):
     return db.session.execute(
         WAITING_LIST, {"service_id": service_id, "slot_time": slot_time}
     ).mappings().all()
+
+POSITION = text("""
+    WITH line AS (
+        SELECT t.id,
+               ROW_NUMBER() OVER (PARTITION BY t.service_id
+                                  ORDER BY sl.start_time, t.created_at, t.id) AS position,
+               COUNT(*)     OVER (PARTITION BY t.service_id)                  AS in_line
+        FROM tickets t
+        JOIN appointment_slots sl ON sl.id = t.appointment_slot_id
+        WHERE t.status = 'waiting'
+    )
+    SELECT position, in_line FROM line WHERE id = :ticket_id
+""")
+
+
+def queue_position(ticket_id):
+    """Return (position, in_line) for a waiting ticket, or (None, None) if it is not waiting."""
+    row = db.session.execute(POSITION, {"ticket_id": ticket_id}).first()
+    return (row.position, row.in_line) if row else (None, None)
