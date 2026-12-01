@@ -12,6 +12,11 @@
   --border: #D9DDE3;
   --secondary: #6B7280;
   --primary: #374151;
+
+  --waiting: #B7791F;
+  --called: #0F766E;
+  --served: #2F855A;
+  --noshow: #B4443C;
 }
 
 body {
@@ -63,3 +68,32 @@ h2 {
 .btn {
   min-height: 44px;
 }
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.status::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.form-check-input:checked {
+  background-color: var(--primary);
+  border-color: var(--primary);
+}
+
+
+.status-waiting { color: var(--waiting); }
+.status-called { color: var(--called); }
+.status-served { color: var(--served); }
+.status-noshow { color: var(--noshow); }
+
+.ticket-no { font-variant-numeric: tabular-nums; }

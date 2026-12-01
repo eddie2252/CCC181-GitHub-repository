@@ -21,7 +21,7 @@
 | FR-09 | A staff member can delete a ticket that was created by mistake. | Should | **Yes** | This week |
 | FR-10 ★ | A senior citizen or person with a disability can join a priority lane that is served first. | Should | **Yes** | Later |
 | FR-11 ★ | An applicant is told which counter window to go to when their ticket is called. | Should | **Yes** | Later |
-| FR-12 | A staff member can see how many people left before being served, per service, per day. | Should | **Yes** | Later |
+| FR-12 | A staff member can see how many people left before being served, per service, per day. | Should | **Yes** | This week |
 | FR-13 | An applicant can switch the page to a larger text size. | Could | No | Later |
 | FR-14 | An applicant is clearly alerted on My place when their ticket is called (the badge colour and a message change, without a reload). | Should | No | Later |
 

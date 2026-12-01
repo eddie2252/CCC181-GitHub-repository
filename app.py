@@ -15,6 +15,7 @@ from sqlalchemy import and_, func, or_
 from sqlalchemy.exc import IntegrityError
 
 from models import AppointmentSlot, Service, Ticket, User, db
+from queries import call_next as call_next_ticket
 from queries import daily_summary, left_report, queue_position, services_today, waiting_list
 
 load_dotenv()
@@ -184,26 +185,17 @@ def staff_reports():
 def call_next():
     service_id = request.form.get("service_id", type=int)
     slot_value = request.form.get("slot", "")
-    stmt = (db.select(Ticket)
-            .join(AppointmentSlot)
-            .where(Ticket.status == "waiting")
-            .order_by(AppointmentSlot.start_time, Ticket.created_at)
-            .limit(1))
-    if service_id:
-        stmt = stmt.where(Ticket.service_id == service_id)
+    slot_time = None
     if slot_value:
         try:
-            stmt = stmt.where(AppointmentSlot.start_time == time.fromisoformat(slot_value))
+            slot_time = time.fromisoformat(slot_value)
         except ValueError:
             pass  # ignore a slot value that is not a time
-    t = db.session.scalar(stmt)
+    t = call_next_ticket(service_id, slot_time) if service_id else None
     if t is None:
-        flash("No tickets waiting in queue.", "info")
+        flash("No one is waiting for that service.", "info")
     else:
-        t.status = "called"
-        t.called_at = func.now()
-        db.session.commit()
-        flash(f"Called Ticket #{t.id} ({t.user.name}).", "success")
+        flash(f"Ticket #{t.id} called.", "info")
     return redirect(url_for("staff_dashboard", service_id=service_id or None,
                             slot=slot_value or None))
 
