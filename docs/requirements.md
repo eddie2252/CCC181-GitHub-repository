@@ -18,10 +18,10 @@
 | FR-06 | A staff member can mark a called ticket as served or no-show. | Must | **Yes** | Built (Week 3) |
 | FR-07 ★ | A staff member can see each ticket's appointment slot and filter the list by slot. | Should | **Yes** | Built (Week 3) |
 | FR-08 | A staff member can add, rename and switch off a passport service. | Must | **Yes** | This week |
-| FR-09 | A staff member can delete a ticket that was created by mistake. | Should | **Yes** | This week |
+| FR-09 | A staff member can delete a ticket that was created by mistake. | Should | **Yes** | Built (Week 6) |
 | FR-10 ★ | A senior citizen or person with a disability can join a priority lane that is served first. | Should | **Yes** | Later |
 | FR-11 ★ | An applicant is told which counter window to go to when their ticket is called. | Should | **Yes** | Later |
-| FR-12 | A staff member can see how many people left before being served, per service, per day. | Should | **Yes** | This week |
+| FR-12 | A staff member can see how many people left before being served, per service, per day. | Should | **Yes** | Built (Week 6) |
 | FR-13 | An applicant can switch the page to a larger text size. | Could | No | Later |
 | FR-14 | An applicant is clearly alerted on My place when their ticket is called (the badge colour and a message change, without a reload). | Should | No | Later |
 
@@ -55,3 +55,4 @@
 | Passport applicant (has been through the process) | Something is missing: the number of people ahead did not seem to change as she got closer, and when she was called she could not notice it right away because only the text changed. | Added FR-14: a clear alert (colour and message) when a ticket is called. |
 | Passport applicant | Nothing seemed wrong, but the app felt like it was lacking in that area. | Kept the list as it is; FR-14 covers the gap. |
 | Passport applicant | Her top three: seeing her position in line, noticing right away when she is called, and convenience or easy access. | Kept FR-02 and FR-01 as Must; FR-14 now covers "noticing right away". |
+

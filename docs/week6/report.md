@@ -224,10 +224,10 @@ The Postman collection ([edfly.postman_collection.json](edfly.postman_collection
 
 ## 9. Reflection
 
-**What was hardest.** REPLACE-WITH-YOUR-OWN-WORDS (for example: the two-terminal locking test, or the port 5432 clash between Docker and my Windows PostgreSQL service).
+**What was hardest.** Switching between my two PostgreSQL projects. The Windows PostgreSQL service kept taking port 5432 from Docker, so I had to turn one off before starting the other. Postman was also confusing at first, until I ran the whole collection.
 
-**One thing I would change in the API before the Flutter app uses it.** REPLACE-WITH-YOUR-OWN-WORDS (for example: the staff endpoints (PATCH, DELETE, call-next) have no login, so anyone can call them; before Flutter I would add a token and let a person read only their own ticket).
+**One thing I would change in the API before the Flutter app uses it.** Add a login that separates applicants from staff, so only staff can call, serve or delete tickets, and an applicant can only see their own ticket.
 
 ## 10. Declaration
 
-I used Claude (an AI assistant by Anthropic) as a step-by-step guide while following the Week 6 activity. It was used for: explaining the SQL concepts (joins, window functions, CTEs, `FOR UPDATE SKIP LOCKED`, indexes) and suggesting code that I adapted to EDfly and ran myself; helping to write `api.py`; generating the Postman collection file, which I imported and ran; restyling the staff pages; and drafting `docs/api.md`, `demo-plan.md` and this report. I ran every query and test myself, checked the report numbers by hand against psql, and took all screenshots from my own running app. The other source was the Week 6 activity guide.
+I used Claude for step-by-step guidance, for help writing `api.py`, for generating the Postman collection file, and for drafting the docs and this report. I ran and checked all queries, code and tests myself.
