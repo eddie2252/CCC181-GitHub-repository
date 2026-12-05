@@ -15,6 +15,8 @@ from sqlalchemy import and_, func, or_
 from sqlalchemy.exc import IntegrityError
 
 from models import AppointmentSlot, Service, Ticket, User, db
+from queries import call_next as call_next_ticket
+from queries import daily_summary, left_report, queue_position, services_today, waiting_list
 
 load_dotenv()
 
@@ -25,6 +27,10 @@ app.config["SQLALCHEMY_ECHO"] = os.environ.get("SQLALCHEMY_ECHO") == "1"
 
 db.init_app(app)
 migrate = Migrate(app, db)
+
+from api import api
+
+app.register_blueprint(api)
 
 PH_TIME = timezone(timedelta(hours=8))  # Philippine time has no daylight saving
 
@@ -59,8 +65,9 @@ def index():
 @app.route('/ticket/<int:ticket_id>')
 def ticket(ticket_id):
     t = db.get_or_404(Ticket, ticket_id)
+    position, in_line = queue_position(t.id)
     return render_template("ticket.html", ticket=t, service=t.service,
-                           ahead=people_ahead(t))
+                           position=position, in_line=in_line)
 
 
 @app.post("/queue/<int:ticket_id>/leave")
@@ -161,47 +168,38 @@ def join():
 def staff_dashboard():
     service_id = request.args.get("service_id", type=int)
     slot_value = request.args.get("slot", "")
-    stmt = (db.select(Ticket)
-            .join(AppointmentSlot)
-            .where(Ticket.status.in_(["waiting", "called"]))
-            .order_by(AppointmentSlot.start_time, Ticket.created_at))
-    if service_id:
-        stmt = stmt.where(Ticket.service_id == service_id)
+    slot_time = None
     if slot_value:
         try:
-            stmt = stmt.where(AppointmentSlot.start_time == time.fromisoformat(slot_value))
+            slot_time = time.fromisoformat(slot_value)
         except ValueError:
             pass  # ignore a slot value that is not a time
-    queue = db.session.scalars(stmt).all()
+    queue = waiting_list(service_id, slot_time)
     return render_template("staff.html", tickets=queue, services=all_services(),
                            selected_service=service_id, slots=slot_choices(),
                            selected_slot=slot_value)
 
 
+@app.get("/staff/reports")
+def staff_reports():
+    return render_template("reports.html", days=daily_summary(), services=services_today(),
+                           left_rows=left_report())
+
 @app.post("/staff/call")
 def call_next():
     service_id = request.form.get("service_id", type=int)
     slot_value = request.form.get("slot", "")
-    stmt = (db.select(Ticket)
-            .join(AppointmentSlot)
-            .where(Ticket.status == "waiting")
-            .order_by(AppointmentSlot.start_time, Ticket.created_at)
-            .limit(1))
-    if service_id:
-        stmt = stmt.where(Ticket.service_id == service_id)
+    slot_time = None
     if slot_value:
         try:
-            stmt = stmt.where(AppointmentSlot.start_time == time.fromisoformat(slot_value))
+            slot_time = time.fromisoformat(slot_value)
         except ValueError:
             pass  # ignore a slot value that is not a time
-    t = db.session.scalar(stmt)
+    t = call_next_ticket(service_id, slot_time) if service_id else None
     if t is None:
-        flash("No tickets waiting in queue.", "info")
+        flash("No one is waiting for that service.", "info")
     else:
-        t.status = "called"
-        t.called_at = func.now()
-        db.session.commit()
-        flash(f"Called Ticket #{t.id} ({t.user.name}).", "success")
+        flash(f"Ticket #{t.id} called.", "info")
     return redirect(url_for("staff_dashboard", service_id=service_id or None,
                             slot=slot_value or None))
 
@@ -289,7 +287,8 @@ def service_delete(service_id):
 @app.get("/queue/<int:ticket_id>/status.json")
 def ticket_status(ticket_id):
     t = db.get_or_404(Ticket, ticket_id)
-    return {"status": t.status, "ahead": people_ahead(t)}
+    position, in_line = queue_position(t.id)
+    return {"status": t.status, "position": position, "in_line": in_line}
 
 
 @app.route("/hello")

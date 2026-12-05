@@ -45,13 +45,10 @@
           </div>
         {% elif ticket.status == 'waiting' %}
           <p id="ahead-text" class="fs-5 text-secondary mb-4">
-            {% set count = ahead if ahead is defined else people_ahead %}
-            {% if count == 0 %}
-              <strong>You are next in line!</strong>
-            {% elif count == 1 %}
-              <strong>1 person ahead of you</strong>
+            {% if position == 1 %}
+              <strong>You're next!</strong>
             {% else %}
-              <strong>{{ count }} people ahead of you</strong>
+              <strong>You are number {{ position }} of {{ in_line }} in line</strong>
             {% endif %}
           </p>
         {% endif %}
@@ -92,12 +89,10 @@
       const aheadText = document.getElementById("ahead-text");
       if (aheadText) {
         let message;
-        if (data.ahead === 0) {
-          message = "You are next in line!";
-        } else if (data.ahead === 1) {
-          message = "1 person ahead of you";
+        if (data.position === 1) {
+          message = "You're next!";
         } else {
-          message = `${data.ahead} people ahead of you`;
+          message = `You are number ${data.position} of ${data.in_line} in line`;
         }
         aheadText.querySelector("strong").textContent = message;
       }

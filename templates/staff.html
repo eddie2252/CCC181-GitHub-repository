@@ -6,8 +6,9 @@
 <div class="container py-2">
   <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
     <div class="d-flex align-items-center gap-3">
-      <h1 class="h2 fw-bold mb-0">Staff Dashboard</h1>
-            <a class="btn btn-outline-dark d-inline-flex align-items-center text-nowrap" href="{{ url_for('services_list') }}">Manage services</a>
+      <h1 class="h2 fw-bold mb-0 text-nowrap">Staff Dashboard</h1>
+      <a class="small fw-semibold text-decoration-none text-secondary" href="{{ url_for('services_list') }}">Manage services</a>
+      <a class="small fw-semibold text-decoration-none text-secondary" href="{{ url_for('staff_reports') }}">Reports</a>
     </div>
 
     <div class="d-flex flex-column flex-sm-row gap-2 align-items-sm-center">
@@ -30,74 +31,90 @@
           {% endfor %}
         </select>
       </form>
+    </div>
+  </div>
 
-      <!-- Primary Action: Call Next -->
+  <!-- Primary Action: Call Next (one service at a time) -->
+  <div class="card shadow-sm border-0 mb-3">
+    <div class="card-body d-flex flex-wrap align-items-center gap-2 py-2">
+      <span class="small text-muted me-1">Call next ticket for</span>
+      {% if selected_service %}
       <form method="POST" action="{{ url_for('call_next') }}">
-        {% if selected_service %}
-          <input type="hidden" name="service_id" value="{{ selected_service }}">
-        {% endif %}
+        <input type="hidden" name="service_id" value="{{ selected_service }}">
         {% if selected_slot %}<input type="hidden" name="slot" value="{{ selected_slot }}">{% endif %}
-        <button type="submit" class="btn btn-primary btn-lg fw-bold text-nowrap">
-          CALL NEXT TICKET
-        </button>
+        <button type="submit" class="btn btn-primary btn-sm text-nowrap">Call next ticket</button>
       </form>
+      {% else %}
+        {% for service in services if service.active %}
+        <form method="POST" action="{{ url_for('call_next') }}">
+          <input type="hidden" name="service_id" value="{{ service.id }}">
+          {% if selected_slot %}<input type="hidden" name="slot" value="{{ selected_slot }}">{% endif %}
+          <button type="submit" class="btn btn-primary btn-sm text-nowrap">{{ service.name }}</button>
+        </form>
+        {% endfor %}
+      {% endif %}
     </div>
   </div>
 
   <!-- Queue Table Card -->
   <div class="card shadow-sm border-0">
     <div class="card-body p-0">
-      <div class="table-responsive">
+      <div class="table-responsive" style="overflow-y: hidden;">
         <table class="table table-hover align-middle mb-0">
           <caption class="visually-hidden">Tickets waiting or called, in queue order</caption>
           <thead class="table-light border-bottom">
             <tr>
-              <th scope="col" class="ps-3" style="width: 50px;">#</th>
-              <th scope="col">Name</th>
-              <th scope="col">Service</th>
-              <th scope="col">Appt Slot ★</th>
-              <th scope="col">Joined</th>
-              <th scope="col">Status</th>
-              <th scope="col" class="text-end pe-3">Action</th>
+              <th scope="col" class="ps-3 text-secondary small" style="width: 50px;">#</th>
+              <th scope="col" class="text-secondary small">Name</th>
+              <th scope="col" class="text-secondary small">Service</th>
+              <th scope="col" class="text-secondary small">Appt Slot ★</th>
+              <th scope="col" class="text-secondary small">Joined</th>
+              <th scope="col" class="text-secondary small">Status</th>
+              <th scope="col" class="text-end pe-3 text-secondary small">Action</th>
             </tr>
           </thead>
           <tbody>
             {% if tickets %}
               {% for ticket in tickets %}
                 <tr>
-                  <th scope="row" class="ps-3 fw-bold">{{ ticket.id }}</th>
-                  <td>{{ ticket.user.name }}</td>
-                  <td><span class="badge bg-light text-dark border">{{ ticket.service.name }}</span></td>
-                  <td><small class="text-muted fw-semibold">{{ ticket.appointment_slot.start_time.strftime('%I:%M %p') }} to {{ ticket.appointment_slot.end_time.strftime('%I:%M %p') }}</small></td>
-                  <td><small class="text-muted">{{ ticket.created_at|local }}</small></td>
+                  <th scope="row" class="ps-3 ticket-no">{{ ticket.id }}</th>
+                  <td>{{ ticket.person }}</td>
+                  <td>{{ ticket.service }}</td>
+                  <td><small class="text-muted">{{ ticket.start_time.strftime('%I:%M %p') }} to {{ ticket.end_time.strftime('%I:%M %p') }}</small></td>
+                  <td>
+                    <small class="text-muted">{{ ticket.created_at|local }}</small>
+                    {% if ticket.waiting_long and ticket.status == 'waiting' %}
+                      <span class="badge bg-light text-danger border ms-1">Waiting long</span>
+                    {% endif %}
+                  </td>
                   <td>
                     {% if ticket.status == 'waiting' %}
-                      <span class="badge bg-warning text-dark">Waiting</span>
+                      <span class="status status-waiting">Waiting</span>
                     {% elif ticket.status == 'called' %}
-                      <span class="badge bg-info text-dark">Called</span>
+                      <span class="status status-called">Called</span>
                     {% elif ticket.status == 'served' %}
-                      <span class="badge bg-success">Served</span>
+                      <span class="status status-served">Served</span>
                     {% elif ticket.status == 'no-show' %}
-                      <span class="badge bg-danger">No-Show</span>
+                      <span class="status status-noshow">No-show</span>
                     {% else %}
-                      <span class="badge bg-secondary">{{ ticket.status }}</span>
+                      <span class="status">{{ ticket.status }}</span>
                     {% endif %}
                   </td>
                   <td class="text-end pe-3">
                     {% if ticket.status in ['waiting', 'called'] %}
                       <div class="d-inline-flex gap-1" role="group" aria-label="Ticket actions for #{{ ticket.id }}">
                         <form method="POST" action="{{ url_for('staff_action', ticket_id=ticket.id, action='serve') }}" class="d-inline">
-                          <button type="submit" class="btn btn-success btn-sm" aria-label="Mark ticket {{ ticket.id }} as served">
+                          <button type="submit" class="btn btn-primary btn-sm" aria-label="Mark ticket {{ ticket.id }} as served">
                             Serve
                           </button>
                         </form>
                         <form method="POST" action="{{ url_for('staff_action', ticket_id=ticket.id, action='no-show') }}" class="d-inline">
-                          <button type="submit" class="btn btn-outline-danger btn-sm text-nowrap" aria-label="Mark ticket {{ ticket.id }} as no-show">
+                          <button type="submit" class="btn btn-outline-secondary btn-sm text-nowrap" aria-label="Mark ticket {{ ticket.id }} as no-show">
                             No Show
                           </button>
                         </form>
                         <form method="POST" action="{{ url_for('delete_ticket', ticket_id=ticket.id) }}" class="d-inline" data-confirm="Delete ticket {{ ticket.id }}? This cannot be undone.">
-                          <button type="submit" class="btn btn-outline-secondary btn-sm text-nowrap" aria-label="Delete ticket {{ ticket.id }}">
+                          <button type="submit" class="btn btn-link btn-sm text-danger text-decoration-none text-nowrap" aria-label="Delete ticket {{ ticket.id }}">
                             Delete
                           </button>
                         </form>

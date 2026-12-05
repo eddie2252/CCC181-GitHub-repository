@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}Reports - EDfly{% endblock %}
+
+{% block content %}
+<div class="container py-2">
+  <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4">
+    <div>
+      <h1 class="h2 fw-bold mb-0">Reports</h1>
+      <p class="text-muted small mb-0">Daily figures use Philippine time.</p>
+    </div>
+    <a class="btn btn-outline-dark text-nowrap" href="{{ url_for('staff_dashboard') }}">Back to dashboard</a>
+  </div>
+
+  {% if not days %}
+    <div class="alert alert-info" role="alert">No tickets yet, so there is nothing to report.</div>
+  {% else %}
+  <div class="card shadow-sm border-0 mb-4">
+    <div class="card-header bg-white border-bottom py-3">
+      <h2 class="h5 fw-bold mb-0">Last 7 days</h2>
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive" style="overflow-y: hidden;">
+        <table class="table table-hover align-middle mb-0">
+          <caption class="visually-hidden">Tickets joined, served, no-show and left in the last 7 days</caption>
+          <thead class="table-light border-bottom">
+            <tr>
+              <th scope="col" class="ps-3">Day</th>
+              <th scope="col" class="text-end">Joined</th>
+              <th scope="col" class="text-end">Served</th>
+              <th scope="col" class="text-end">No-show</th>
+              <th scope="col" class="text-end">Left</th>
+              <th scope="col" class="text-end pe-3">Served %</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for d in days %}
+            <tr>
+              <th scope="row" class="ps-3">{{ d.day.strftime('%b %d, %Y') }}</th>
+              <td class="text-end">{{ d.joined }}</td>
+              <td class="text-end">{{ d.served }}</td>
+              <td class="text-end">{{ d.no_show }}</td>
+              <td class="text-end">{{ d.left_queue }}</td>
+              <td class="text-end pe-3"><span class="badge bg-light text-dark border">{{ d.served_pct }}%</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="card shadow-sm border-0">
+    <div class="card-header bg-white border-bottom py-3">
+      <h2 class="h5 fw-bold mb-0">Today by service</h2>
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive" style="overflow-y: hidden;">
+        <table class="table table-hover align-middle mb-0">
+          <caption class="visually-hidden">Tickets and average wait for each service today</caption>
+          <thead class="table-light border-bottom">
+            <tr>
+              <th scope="col" class="ps-3">Service</th>
+              <th scope="col" class="text-end">Tickets</th>
+              <th scope="col" class="text-end pe-3">Average wait</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in services %}
+            <tr>
+              <th scope="row" class="ps-3">{{ s.name }}</th>
+              <td class="text-end">{{ s.tickets }}</td>
+              <td class="text-end pe-3">{% if s.avg_wait %}{{ (s.avg_wait.total_seconds() // 60)|int }} min{% else %}<span class="text-muted">&mdash;</span>{% endif %}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="card shadow-sm border-0 mt-4">
+    <div class="card-header bg-white border-bottom py-3">
+      <h2 class="h5 fw-bold mb-0">People who left before being served</h2>
+      <p class="text-muted small mb-0">Per service, per day, last 7 days.</p>
+    </div>
+    <div class="card-body p-0">
+      {% if left_rows %}
+      <div class="table-responsive" style="overflow-y: hidden;">
+        <table class="table table-hover align-middle mb-0">
+          <caption class="visually-hidden">Tickets that left the queue before being served, per service and day</caption>
+          <thead class="table-light border-bottom">
+            <tr>
+              <th scope="col" class="ps-3">Day</th>
+              <th scope="col">Service</th>
+              <th scope="col" class="text-end">Joined</th>
+              <th scope="col" class="text-end">Left</th>
+              <th scope="col" class="text-end pe-3">Left %</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in left_rows %}
+            <tr>
+              <th scope="row" class="ps-3">{{ r.day.strftime('%b %d, %Y') }}</th>
+              <td>{{ r.service }}</td>
+              <td class="text-end">{{ r.joined }}</td>
+              <td class="text-end">{{ r.left_queue }}</td>
+              <td class="text-end pe-3"><span class="badge bg-light text-dark border">{{ r.left_pct }}%</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="text-muted text-center py-4 mb-0">No one has left the queue in the last 7 days.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

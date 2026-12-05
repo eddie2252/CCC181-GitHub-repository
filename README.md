@@ -3,6 +3,8 @@
 EDfly is a queue management system for a passport office, where people register an appointment online, get a schedule to fill up their forms, and later get a second schedule to claim their passport. On the day, they join the queue and see their ticket number, status and position, while staff call and serve tickets from a dashboard.
 
 Requirements: [docs/requirements.md](docs/requirements.md)
+API documentation: [docs/api.md](docs/api.md)
+
 
 ## How to run it
 
