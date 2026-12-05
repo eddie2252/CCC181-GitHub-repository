@@ -11,7 +11,7 @@
 | Section | CCC181 - CS3B |
 | Date | 5 December 2026 |
 | Issue | #6 |
-| Pull request | PASTE-PULL-REQUEST-LINK-HERE |
+| Pull request | https://github.com/eddie2252/CCC181-GitHub-repository/pull/7 |
 
 ## 2. Plan
 
@@ -55,7 +55,7 @@ Row-count check: `SELECT count(*) FROM tickets WHERE status IN ('waiting', 'call
 
 The full position query is in `queries.py` (`POSITION`).
 
-### 3c. Daily summary: GROUP BY, FILTER and a CTE (FR-__)
+### 3c. Daily summary: GROUP BY, FILTER and a CTE (FR-12)
 
 ```sql
 WITH daily AS (
@@ -74,7 +74,7 @@ ORDER BY day DESC
 LIMIT 7
 ```
 
-### 3d. Today by service: LEFT JOIN (FR-__)
+### 3d. Today by service: LEFT JOIN (FR-04)
 
 ```sql
 SELECT s.name,
@@ -229,5 +229,4 @@ The Postman collection ([edfly.postman_collection.json](edfly.postman_collection
 **One thing I would change in the API before the Flutter app uses it.** Add a login that separates applicants from staff, so only staff can call, serve or delete tickets, and an applicant can only see their own ticket.
 
 ## 10. Declaration
-
 I used Claude for step-by-step guidance, for help writing `api.py`, for generating the Postman collection file, and for drafting the docs and this report. I ran and checked all queries, code and tests myself.
